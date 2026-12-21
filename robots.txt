@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://shiftgrid.roster-project.workers.dev/sitemap.xml

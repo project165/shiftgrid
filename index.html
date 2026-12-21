@@ -1,1 +1,374 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ShiftGrid — Meeting Time Overlap Planner & Remote Work Tools</title>
+  <meta name="description" content="Find the best meeting time overlap across global time zones instantly. Free, privacy-first remote work and shift planning tools by ShiftGrid." />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <meta name="theme-color" content="#0b1220" />
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: rgba(255, 255, 255, 0.72);
+      --border: rgba(15, 23, 42, 0.12);
+      --text: #0f172a;
+      --muted: #475569;
+      --accent: #0891b2;
+      --accent-soft: rgba(8, 145, 178, 0.16);
+      --work: #10b981;
+      --work-soft: rgba(16, 185, 129, 0.22);
+      --overlap: #06b6d4;
+      --overlap-soft: rgba(6, 182, 212, 0.35);
+      --off: rgba(100, 116, 139, 0.14);
+      --shadow: 0 12px 32px rgba(15, 23, 42, 0.08);
+    }
+    [data-theme="dark"] {
+      --bg: #0b1220;
+      --surface: rgba(15, 23, 42, 0.68);
+      --border: rgba(148, 163, 184, 0.18);
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #22d3ee;
+      --accent-soft: rgba(34, 211, 238, 0.16);
+      --work: #34d399;
+      --work-soft: rgba(52, 211, 153, 0.2);
+      --overlap: #22d3ee;
+      --overlap-soft: rgba(34, 211, 238, 0.35);
+      --off: rgba(148, 163, 184, 0.08);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.38);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 15% 15%, var(--accent-soft), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(99, 102, 241, 0.14), transparent 35%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+      transition: background 0.25s ease, color 0.25s ease;
+    }
+    .container { max-width: 1040px; margin: 0 auto; padding: 20px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 12px; padding: 14px 20px; margin-bottom: 24px;
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(16px); border-radius: 18px; box-shadow: var(--shadow);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--text); font-weight: 700; font-size: 1.15rem; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: linear-gradient(135deg, #0f172a, #0891b2);
+      display: grid; place-items: center; color: #22d3ee; font-weight: 800; font-size: 0.9rem;
+    }
+    nav { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    nav a { color: var(--muted); text-decoration: none; font-size: 0.92rem; transition: color 0.2s; }
+    nav a:hover { color: var(--accent); }
+    .btn {
+      cursor: pointer; border: 1px solid var(--border); background: var(--surface);
+      color: var(--text); padding: 8px 14px; border-radius: 12px; font-size: 0.9rem;
+      font-weight: 600; transition: transform 0.15s ease, border-color 0.2s, background 0.2s;
+    }
+    .btn:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .btn-primary {
+      background: var(--accent); color: #0b1220; border-color: transparent;
+    }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      backdrop-filter: blur(16px); border-radius: 20px; padding: 24px;
+      box-shadow: var(--shadow); margin-bottom: 22px;
+    }
+    h1 { font-size: 1.75rem; margin-bottom: 6px; letter-spacing: -0.02em; }
+    h2 { font-size: 1.25rem; margin: 18px 0 10px; }
+    p.lead { color: var(--muted); margin-bottom: 18px; }
+    .controls { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 18px; align-items: center; }
+    select, input[type="date"] {
+      background: var(--bg); color: var(--text); border: 1px solid var(--border);
+      border-radius: 12px; padding: 9px 12px; font-size: 0.9rem; outline: none;
+    }
+    .tz-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px;
+      border-radius: 999px; background: var(--accent-soft); border: 1px solid var(--border);
+      font-size: 0.86rem; font-weight: 500;
+    }
+    .chip button {
+      background: none; border: none; color: var(--muted); cursor: pointer;
+      font-size: 1rem; line-height: 1;
+    }
+    .chip button:hover { color: #f43f5e; }
+    .grid-wrap { overflow-x: auto; padding-bottom: 8px; }
+    table.timeline { width: 100%; border-collapse: separate; border-spacing: 3px; min-width: 780px; }
+    .timeline th, .timeline td { text-align: center; font-size: 0.72rem; padding: 6px 2px; border-radius: 6px; }
+    .timeline th.label-col, .timeline td.label-col {
+      text-align: left; padding: 8px 10px; min-width: 170px; font-size: 0.82rem; font-weight: 600;
+      position: sticky; left: 0; background: var(--surface); backdrop-filter: blur(12px);
+    }
+    .cell-off { background: var(--off); color: var(--muted); }
+    .cell-work { background: var(--work-soft); color: var(--text); font-weight: 600; }
+    .cell-overlap {
+      background: var(--overlap-soft); color: var(--text);
+      outline: 1px solid var(--overlap); font-weight: 700;
+    }
+    .summary-bar {
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 12px; margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.8rem; font-weight: 600; background: var(--overlap-soft); color: var(--text);
+    }
+    .legend { display: flex; gap: 14px; font-size: 0.82rem; color: var(--muted); align-items: center; }
+    .dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 4px; }
+    .content-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-top: 12px; }
+    .faq-item { border-top: 1px solid var(--border); padding: 12px 0; }
+    .faq-item strong { display: block; margin-bottom: 4px; }
+    .faq-item p { color: var(--muted); font-size: 0.93rem; }
+    footer {
+      text-align: center; color: var(--muted); font-size: 0.86rem;
+      padding: 20px 0 36px; display: flex; flex-direction: column; gap: 8px;
+    }
+    footer .links { display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    footer a { color: var(--muted); text-decoration: none; }
+    footer a:hover { color: var(--accent); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a class="brand" href="index.html">
+        <span class="brand-mark">SG</span>
+        <span>ShiftGrid</span>
+      </a>
+      <nav>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html">Terms</a>
+        <a href="contact.html">Contact</a>
+        <button class="btn" id="themeToggle" aria-label="Toggle theme">☀️ Light</button>
+      </nav>
+    </header>
 
+    <main>
+      <section class="card">
+        <h1>Meeting Time Overlap Planner</h1>
+        <p class="lead">Compare working hours (09:00–17:00) across global time zones and spot the best meeting window in seconds. Runs 100% in your browser.</p>
+
+        <div class="controls">
+          <select id="tzSelect" aria-label="Select time zone"></select>
+          <button class="btn btn-primary" id="addTzBtn">+ Add Time Zone</button>
+          <input type="date" id="datePicker" aria-label="Select date" />
+          <button class="btn" id="copyBtn">Copy Best Window</button>
+        </div>
+
+        <div class="tz-chips" id="tzChips"></div>
+
+        <div class="grid-wrap">
+          <table class="timeline" id="timelineTable"></table>
+        </div>
+
+        <div class="summary-bar">
+          <div id="overlapSummary">Calculating overlap…</div>
+          <div class="legend">
+            <span><i class="dot" style="background: var(--overlap-soft); border: 1px solid var(--overlap);"></i>All Working (Overlap)</span>
+            <span><i class="dot" style="background: var(--work-soft);"></i>Working Hours (9–5)</span>
+            <span><i class="dot" style="background: var(--off);"></i>Off Hours</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>How to Use ShiftGrid</h2>
+        <div class="content-grid">
+          <div>
+            <strong>1. Add Your Team Locations</strong>
+            <p class="lead">Pick cities or time zones from the dropdown and click <em>Add Time Zone</em>. Your selections are saved locally in your browser.</p>
+          </div>
+          <div>
+            <strong>2. Check DST-Accurate Hours</strong>
+            <p class="lead">Select any future date in the date picker. ShiftGrid automatically adjusts for Daylight Saving Time using standard IANA time zone rules.</p>
+          </div>
+          <div>
+            <strong>3. Share the Best Window</strong>
+            <p class="lead">Highlighted cyan columns show hours when every selected zone is within 09:00–17:00. Click <em>Copy Best Window</em> to paste into Slack or email.</p>
+          </div>
+        </div>
+
+        <h2>Frequently Asked Questions</h2>
+        <div class="faq-item">
+          <strong>Does ShiftGrid account for Daylight Saving Time (DST)?</strong>
+          <p>Yes. All conversions use the browser's built-in <code>Intl.DateTimeFormat</code> IANA time zone database, so DST transitions are handled automatically for the date you choose.</p>
+        </div>
+        <div class="faq-item">
+          <strong>Is my team's data sent to a server?</strong>
+          <p>No. Everything runs client-side in your browser. Your selected time zones are stored only in local storage on your device.</p>
+        </div>
+        <div class="faq-item">
+          <strong>What if there is no 9–5 overlap?</strong>
+          <p>For teams spread across extreme time differences (e.g., San Francisco and Singapore), consider rotating slightly earlier or later hours, or moving status updates to async messages.</p>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="links">
+        <a href="index.html">Planner</a>
+        <a href="about.html">About</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms of Service</a>
+        <a href="contact.html">Contact</a>
+      </div>
+      <div>© 2026 ShiftGrid. Free remote work & time zone tools.</div>
+    </footer>
+  </div>
+
+  <script>
+    const COMMON_ZONES = [
+      "UTC", "America/New_York", "America/Chicago", "America/Denver",
+      "America/Los_Angeles", "America/Toronto", "America/Sao_Paulo",
+      "Europe/London", "Europe/Paris", "Europe/Berlin", "Europe/Amsterdam",
+      "Europe/Stockholm", "Asia/Dubai", "Asia/Colombo", "Asia/Kolkata",
+      "Asia/Singapore", "Asia/Tokyo", "Asia/Seoul", "Asia/Manila",
+      "Australia/Sydney", "Pacific/Auckland"
+    ];
+
+    const tzSelect = document.getElementById("tzSelect");
+    const tzChips = document.getElementById("tzChips");
+    const timelineTable = document.getElementById("timelineTable");
+    const overlapSummary = document.getElementById("overlapSummary");
+    const datePicker = document.getElementById("datePicker");
+    const themeToggle = document.getElementById("themeToggle");
+
+    // Theme
+    const savedTheme = localStorage.getItem("sg_theme") || "dark";
+    document.documentElement.setAttribute("data-theme", savedTheme);
+    themeToggle.textContent = savedTheme === "dark" ? "☀️ Light" : "🌙 Dark";
+    themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem("sg_theme", next);
+      themeToggle.textContent = next === "dark" ? "☀️ Light" : "🌙 Dark";
+    });
+
+    // Populate dropdown
+    COMMON_ZONES.forEach(z => {
+      const opt = document.createElement("option");
+      opt.value = z;
+      opt.textContent = z.replace(/_/g, " ");
+      tzSelect.appendChild(opt);
+    });
+
+    // Default date = today
+    const today = new Date();
+    datePicker.value = today.toISOString().split("T")[0];
+
+    // Load saved zones
+    let selectedZones = JSON.parse(localStorage.getItem("sg_zones") || "null");
+    if (!Array.isArray(selectedZones) || selectedZones.length === 0) {
+      selectedZones = ["America/New_York", "Europe/London", "Asia/Colombo"];
+    }
+
+    function saveZones() {
+      localStorage.setItem("sg_zones", JSON.stringify(selectedZones));
+    }
+
+    function getHourInZone(utcDate, tz) {
+      const fmt = new Intl.DateTimeFormat("en-GB", {
+        timeZone: tz,
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      });
+      const parts = fmt.formatToParts(utcDate);
+      const h = parseInt(parts.find(p => p.type === "hour").value, 10);
+      const m = parseInt(parts.find(p => p.type === "minute").value, 10);
+      return { h: h === 24 ? 0 : h, m, label: fmt.format(utcDate) };
+    }
+
+    let lastBestText = "No 9–5 overlap found across all selected time zones.";
+
+    function render() {
+      // Chips
+      tzChips.innerHTML = "";
+      selectedZones.forEach((z, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${z.replace(/_/g, " ")} <button title="Remove" data-idx="${idx}">×</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          if (selectedZones.length <= 1) return;
+          selectedZones.splice(idx, 1);
+          saveZones();
+          render();
+        });
+        tzChips.appendChild(chip);
+      });
+
+      const [year, month, day] = datePicker.value.split("-").map(Number);
+      const overlapHours = [];
+
+      // Header row
+      let thead = `<thead><tr><th class="label-col">Time Zone (UTC Ref →)</th>`;
+      for (let utcH = 0; utcH < 24; utcH++) {
+        const d = new Date(Date.UTC(year, month - 1, day, utcH, 0, 0));
+        const allWork = selectedZones.every(z => {
+          const { h } = getHourInZone(d, z);
+          return h >= 9 && h < 17;
+        });
+        if (allWork) overlapHours.push(utcH);
+        thead += `<th class="${allWork ? "cell-overlap" : "cell-off"}">${String(utcH).padStart(2, "0")}</th>`;
+      }
+      thead += `</tr></thead>`;
+
+      // Rows
+      let tbody = "<tbody>";
+      selectedZones.forEach(z => {
+        tbody += `<tr><td class="label-col">${z.replace(/_/g, " ")}</td>`;
+        for (let utcH = 0; utcH < 24; utcH++) {
+          const d = new Date(Date.UTC(year, month - 1, day, utcH, 0, 0));
+          const { h, label } = getHourInZone(d, z);
+          const isWork = h >= 9 && h < 17;
+          const isOverlap = overlapHours.includes(utcH);
+          const cls = isOverlap ? "cell-overlap" : (isWork ? "cell-work" : "cell-off");
+          tbody += `<td class="${cls}" title="${z} @ ${utcH}:00 UTC">${label}</td>`;
+        }
+        tbody += `</tr>`;
+      });
+      tbody += "</tbody>";
+      timelineTable.innerHTML = thead + tbody;
+
+      if (overlapHours.length > 0) {
+        const start = String(overlapHours[0]).padStart(2, "0") + ":00 UTC";
+        const end = String((overlapHours[overlapHours.length - 1] + 1) % 24).padStart(2, "0") + ":00 UTC";
+        lastBestText = `ShiftGrid Overlap (${datePicker.value}): ${start} – ${end} (${selectedZones.join(", ")})`;
+        overlapSummary.innerHTML = `<span class="badge">✓ ${overlapHours.length}h Overlap</span> Best window: <strong>${start} – ${end}</strong>`;
+      } else {
+        lastBestText = `ShiftGrid (${datePicker.value}): No 09:00–17:00 overlap across ${selectedZones.join(", ")}`;
+        overlapSummary.innerHTML = `No full 09:00–17:00 overlap across all selected zones. Try adjusting or switching to async.`;
+      }
+    }
+
+    document.getElementById("addTzBtn").addEventListener("click", () => {
+      const z = tzSelect.value;
+      if (!selectedZones.includes(z)) {
+        selectedZones.push(z);
+        saveZones();
+        render();
+      }
+    });
+
+    datePicker.addEventListener("change", render);
+
+    document.getElementById("copyBtn").addEventListener("click", () => {
+      navigator.clipboard?.writeText(lastBestText);
+      const btn = document.getElementById("copyBtn");
+      btn.textContent = "Copied!";
+      setTimeout(() => (btn.textContent = "Copy Best Window"), 1400);
+    });
+
+    render();
+  </script>
+</body>
+</html>

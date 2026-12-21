@@ -1,1 +1,16 @@
-
+{
+  "name": "ShiftGrid — Remote Work & Time Zone Tools",
+  "short_name": "ShiftGrid",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "description": "Free, privacy-first meeting time overlap planner and remote work calculators.",
+  "icons": [
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
